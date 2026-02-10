@@ -20,32 +20,43 @@ class UserFormType extends AbstractType
     {
         $builder
             ->add('email', EmailType::class , [
+            'label' => 'Adresse Email',
+            'required' => false,
             'constraints' => [
-                new NotBlank(['message' => 'Please enter an email']),
-                new Email(['message' => 'Invalid email address']),
+                new NotBlank(['message' => 'Veuillez entrer une adresse email.']),
+                new Email(['message' => 'L\'adresse email n\'est pas valide.']),
             ],
         ])
             ->add('fullName', TextType::class , [
+            'label' => 'Nom Complet',
+            'required' => false,
             'constraints' => [
-                new NotBlank(['message' => 'Please enter full name']),
+                new NotBlank(['message' => 'Veuillez entrer le nom complet.']),
             ],
         ])
             ->add('role', ChoiceType::class , [
+            'label' => 'Rôle',
+            'required' => false,
             'choices' => [
-                'Student' => 'Student',
-                'Instructor' => 'Instructor',
+                'Étudiant' => 'Student',
+                'Enseignant' => 'Instructor',
+            ],
+            'constraints' => [
+                new NotBlank(['message' => 'Veuillez sélectionner un rôle.']),
             ],
         ]);
 
         if ($options['is_creation']) {
             $builder->add('plainPassword', PasswordType::class , [
                 'mapped' => false,
+                'label' => 'Mot de passe',
+                'required' => false,
                 'attr' => ['autocomplete' => 'new-password'],
                 'constraints' => [
-                    new NotBlank(['message' => 'Please enter a password']),
+                    new NotBlank(['message' => 'Veuillez entrer un mot de passe.']),
                     new Length([
                         'min' => 6,
-                        'minMessage' => 'Your password should be at least {{ limit }} characters',
+                        'minMessage' => 'Le mot de passe doit faire au moins {{ limit }} caractères.',
                         'max' => 4096,
                     ]),
                 ],

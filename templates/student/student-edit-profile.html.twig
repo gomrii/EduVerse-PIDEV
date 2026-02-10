@@ -1,106 +1,189 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Edit Profile - Eduport{% endblock %}
+{% block title %}Mon Profil - EduVerse{% endblock %}
 
 {% block body %}
-<!-- **************** MAIN CONTENT START **************** -->
-<main>
+<div class="flex min-h-screen bg-gray-100">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-edu-blue text-white flex-shrink-0 hidden md:block">
+        <div class="p-6 text-center">
+            <a href="{{ path('app_home') }}" class="flex items-center gap-3 mb-10 hover:opacity-80 transition justify-center">
+                <div class="w-8 h-8 bg-white text-edu-blue rounded-lg flex items-center justify-center font-bold text-lg">EV</div>
+                <span class="text-xl font-black italic">EduVerse</span>
+            </a>
+            
+            <div class="mb-10 text-center">
+                <div class="w-20 h-20 bg-white/10 rounded-3xl flex items-center justify-center mx-auto mb-4 border border-white/20 overflow-hidden shadow-xl">
+                    <img src="{{ app.user.picture ?: 'https://ui-avatars.com/api/?name=' ~ app.user.fullName|url_encode ~ '&background=random' }}" class="w-full h-full object-cover">
+                </div>
+                <h3 class="font-black text-sm uppercase tracking-widest">{{ app.user.fullName }}</h3>
+                <p class="text-[10px] text-blue-200 mt-1 uppercase font-bold tracking-widest">Étudiant</p>
+            </div>
 
-<section class="pt-0">
-	<div class="container-fluid px-0">
-		<div class="card bg-blue h-100px h-md-200px rounded-0" style="background:url(/assets/images/pattern/04.png) no-repeat center center; background-size:cover;">
-		</div>
-	</div>
-	<div class="container mt-n4">
-		<div class="row">
-			<div class="col-12">
-				<div class="card bg-transparent card-body pb-0 px-0 mt-2 mt-sm-0">
-					<div class="row d-sm-flex justify-sm-content-between mt-2 mt-md-0">
-						<!-- Avatar -->
-						<div class="col-auto">
-							<div class="avatar avatar-xxl mt-n3">
-								<img class="avatar-img rounded-circle border border-white border-3 shadow" src="{{ app.user.picture ? app.user.picture : '/assets/images/avatar/09.jpg' }}" alt="">
-							</div>
-						</div>
-						<!-- Profile info -->
-						<div class="col d-sm-flex justify-content-between align-items-center">
-							<div>
-								<h1 class="my-1 fs-4">{{ app.user.fullName }}</h1>
-							</div>
-						</div>
-					</div>
-				</div>
-                <hr class="d-xl-none">
-			</div>
-		</div>
-	</div>
-</section>
+            <nav class="space-y-2">
+                <a href="{{ path('student_dashboard') }}" class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition">
+                    <i class="fas fa-home w-5"></i>
+                    <span>Tableau de bord</span>
+                </a>
+                <a href="{{ path('student_profile_edit') }}" class="flex items-center gap-3 p-3 rounded-xl sidebar-active">
+                    <i class="fas fa-user-edit w-5"></i>
+                    <span class="font-bold">Mon Profil</span>
+                </a>
+                <a href="{{ path('student_courses') }}" class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition">
+                    <i class="fas fa-book w-5"></i>
+                    <span>Mes Cours</span>
+                </a>
+            </nav>
+        </div>
+        
+        <div class="mt-auto p-6 border-t border-white/10">
+            <a href="{{ path('app_logout') }}" class="flex items-center gap-3 text-red-400 font-bold hover:text-red-300 transition">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Déconnexion</span>
+            </a>
+        </div>
+    </aside>
 
-<section class="pt-0">
-	<div class="container">
-		<div class="row">
-			<!-- Left sidebar START -->
-			<div class="col-xl-3">
-				<div class="offcanvas-xl offcanvas-end" tabindex="-1" id="offcanvasSidebar">
-					<div class="offcanvas-header bg-light">
-						<h5 class="offcanvas-title" id="offcanvasNavbarLabel">My profile</h5>
-						<button  type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#offcanvasSidebar" aria-label="Close"></button>
-					</div>
-					<div class="offcanvas-body p-3 p-xl-0">
-						<div class="bg-dark border rounded-3 p-3 w-100">
-							<div class="list-group list-group-dark list-group-borderless collapse-list">
-								<a class="list-group-item" href="{{ path('student_dashboard') }}"><i class="bi bi-ui-checks-grid fa-fw me-2"></i>Dashboard</a>
-								<a class="list-group-item active" href="{{ path('student_profile_edit') }}"><i class="bi bi-pencil-square fa-fw me-2"></i>Edit Profile</a>
-								<a class="list-group-item text-danger bg-danger-soft-hover" href="{{ path('app_logout') }}"><i class="fas fa-sign-out-alt fa-fw me-2"></i>Sign Out</a>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-			<!-- Left sidebar END -->
+    <!-- Main Content -->
+    <main class="flex-1 p-8">
+        <header class="flex justify-between items-center mb-10">
+            <div>
+                <h1 class="text-3xl font-black text-edu-blue uppercase">Modifier mon profil</h1>
+                <p class="text-gray-500 font-medium">Mettez à jour vos informations personnelles.</p>
+            </div>
+        </header>
 
-			<!-- Main content START -->
-			<div class="col-xl-9">
-				<div class="card bg-transparent border rounded-3">
-					<div class="card-header bg-transparent border-bottom">
-						<h3 class="card-header-title mb-0">Edit Profile</h3>
-					</div>
-					<div class="card-body">
-                        {% for message in app.flashes('success') %}
-                            <div class="alert alert-success">{{ message }}</div>
-                        {% endfor %}
+        {% for message in app.flashes('success') %}
+            <div class="bg-green-50 text-green-600 p-4 rounded-2xl mb-8 font-bold border border-green-100 flex items-center gap-3">
+                <i class="fas fa-check-circle"></i>
+                {{ message }}
+            </div>
+        {% endfor %}
 
-						{{ form_start(profileForm, {'attr': {'class': 'row g-4'}}) }}
-							<div class="col-12">
-								<label class="form-label">Full Name</label>
-								{{ form_widget(profileForm.fullName, {'attr': {'class': 'form-control'}}) }}
-                                {{ form_errors(profileForm.fullName) }}
-							</div>
-							<div class="col-md-6">
-								<label class="form-label">Email Address</label>
-								{{ form_widget(profileForm.email, {'attr': {'class': 'form-control'}}) }}
-							</div>
-                            <div class="col-md-6">
-                                <label class="form-label">Job Title</label>
-                                {{ form_widget(profileForm.jobTitle, {'attr': {'class': 'form-control'}}) }}
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label">Profile Picture URL</label>
-                                {{ form_widget(profileForm.picture, {'attr': {'class': 'form-control'}}) }}
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label">Bio</label>
-                                {{ form_widget(profileForm.bio, {'attr': {'class': 'form-control', 'rows': 4}}) }}
-                            </div>
-							<div class="d-sm-flex justify-content-end">
-								<button type="submit" class="btn btn-primary mb-0">Save changes</button>
-							</div>
-						{{ form_end(profileForm) }}
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-</section>
-</main>
+        <div class="bg-white rounded-[2rem] border shadow-sm p-8 md:p-12 max-w-4xl">
+            {{ form_start(profileForm, {'attr': {'class': 'space-y-8', 'novalidate': true}}) }}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Full Name -->
+                    <div>
+                        <label class="block text-sm font-black text-edu-blue uppercase tracking-widest mb-3">Nom Complet</label>
+                        <div class="relative">
+                            <i class="fas fa-user absolute left-5 top-1/2 -translate-y-1/2 text-gray-300"></i>
+                            {{ form_widget(profileForm.fullName, {'attr': {'class': 'w-full pl-12 pr-6 py-4 bg-gray-50 border rounded-2xl focus:ring-2 focus:ring-edu-orange focus:border-edu-orange outline-none transition font-bold text-gray-700'}}) }}
+                        </div>
+                        <div class="mt-2 text-red-500 text-xs font-bold">
+                            {% if profileForm.fullName.vars.errors|length > 0 %}
+                                {{ profileForm.fullName.vars.errors[0].message }}
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div>
+                        <label class="block text-sm font-black text-edu-blue uppercase tracking-widest mb-3">Adresse Email</label>
+                        <div class="relative">
+                            <i class="fas fa-envelope absolute left-5 top-1/2 -translate-y-1/2 text-gray-300"></i>
+                            {{ form_widget(profileForm.email, {'attr': {'class': 'w-full pl-12 pr-6 py-4 bg-gray-50 border rounded-2xl focus:ring-2 focus:ring-edu-orange focus:border-edu-orange outline-none transition font-bold text-gray-700'}}) }}
+                        </div>
+                        <div class="mt-2 text-red-500 text-xs font-bold">
+                            {% if profileForm.email.vars.errors|length > 0 %}
+                                {{ profileForm.email.vars.errors[0].message }}
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Job Title -->
+                    <div>
+                        <label class="block text-sm font-black text-edu-blue uppercase tracking-widest mb-3">Titre / Profession</label>
+                        <div class="relative">
+                            <i class="fas fa-briefcase absolute left-5 top-1/2 -translate-y-1/2 text-gray-300"></i>
+                            {{ form_widget(profileForm.jobTitle, {'attr': {'class': 'w-full pl-12 pr-6 py-4 bg-gray-50 border rounded-2xl focus:ring-2 focus:ring-edu-orange focus:border-edu-orange outline-none transition font-bold text-gray-700', 'placeholder': 'Ex: Étudiant en Informatique'}}) }}
+                        </div>
+                        <div class="mt-2 text-red-500 text-xs font-bold">
+                            {% if profileForm.jobTitle.vars.errors|length > 0 %}
+                                {{ profileForm.jobTitle.vars.errors[0].message }}
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Profile Picture URL -->
+                    <div>
+                        <label class="block text-sm font-black text-edu-blue uppercase tracking-widest mb-3">URL Photo de Profil</label>
+                        <div class="relative">
+                            <i class="fas fa-image absolute left-5 top-1/2 -translate-y-1/2 text-gray-300"></i>
+                            {{ form_widget(profileForm.picture, {'attr': {'class': 'w-full pl-12 pr-6 py-4 bg-gray-50 border rounded-2xl focus:ring-2 focus:ring-edu-orange focus:border-edu-orange outline-none transition font-bold text-gray-700'}}) }}
+                        </div>
+                        <div class="mt-2 text-red-500 text-xs font-bold">
+                            {% if profileForm.picture.vars.errors|length > 0 %}
+                                {{ profileForm.picture.vars.errors[0].message }}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bio -->
+                <div>
+                    <label class="block text-sm font-black text-edu-blue uppercase tracking-widest mb-3">Bio / Description</label>
+                    <div class="relative">
+                        {{ form_widget(profileForm.bio, {'attr': {'class': 'w-full px-6 py-4 bg-gray-50 border rounded-2xl focus:ring-2 focus:ring-edu-orange focus:border-edu-orange outline-none transition font-medium text-gray-700', 'rows': 4, 'placeholder': 'Parlez-nous un peu de vous...'}}) }}
+                    </div>
+                    <div class="mt-2 text-red-500 text-xs font-bold">
+                        {% if profileForm.bio.vars.errors|length > 0 %}
+                            {{ profileForm.bio.vars.errors[0].message }}
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="pt-6 flex justify-end">
+                    <button type="submit" class="bg-edu-orange text-white px-10 py-5 rounded-2xl font-black text-lg shadow-xl shadow-orange-100 hover:scale-[1.05] transition flex items-center gap-3">
+                        Enregistrer les modifications
+                        <i class="fas fa-save"></i>
+                    </button>
+                </div>
+            {{ form_end(profileForm) }}
+        </div>
+    </main>
+</div>
+{% block extra_js %}
+<script>
+    document.querySelector('form').addEventListener('submit', function(e) {
+        let hasError = false;
+        
+        const fields = [
+            'profile_form_fullName'
+        ];
+
+        fields.forEach(id => {
+            const input = document.getElementById(id);
+            if (!input) return;
+
+            const errorDiv = input.parentElement.nextElementSibling; // The div with form_errors
+            
+            if (!input.value.trim()) {
+                input.classList.add('border-red-500', 'ring-2', 'ring-red-100');
+                hasError = true;
+                
+                if (errorDiv && errorDiv.classList.contains('text-red-500') && errorDiv.innerHTML.trim() === '') {
+                    errorDiv.innerHTML = 'Ce champ est obligatoire.';
+                }
+            } else {
+                input.classList.remove('border-red-500', 'ring-2', 'ring-red-100');
+            }
+        });
+
+        if (hasError) {
+            e.preventDefault();
+            const firstError = document.querySelector('.border-red-500');
+            if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    });
+
+    // Highlight fields with existing server-side errors
+    document.querySelectorAll('.text-red-500').forEach(div => {
+        if (div.innerText.trim() !== '') {
+            const input = div.previousElementSibling?.querySelector('input, textarea');
+            if (input) input.classList.add('border-red-500', 'ring-2', 'ring-red-100');
+        }
+    });
+</script>
+{% endblock %}
 {% endblock %}

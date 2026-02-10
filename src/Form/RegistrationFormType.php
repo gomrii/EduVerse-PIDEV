@@ -6,6 +6,7 @@ use App\Entity\User;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -20,57 +21,59 @@ class RegistrationFormType extends AbstractType
     {
         $builder
             ->add('fullName', TextType::class , [
+            'label' => 'Nom Complet',
             'constraints' => [
                 new NotBlank([
-                    'message' => 'Please enter your full name',
+                    'message' => 'Veuillez entrer votre nom complet',
                 ]),
             ],
         ])
-            ->add('email', TextType::class , [
+            ->add('email', EmailType::class , [
+            'label' => 'Adresse Email',
             'constraints' => [
                 new NotBlank([
-                    'message' => 'Please enter an email',
+                    'message' => 'Veuillez entrer un email',
                 ]),
                 new \Symfony\Component\Validator\Constraints\Email([
-                    'message' => 'The email "{{ value }}" is not a valid email.',
+                    'message' => 'L\'adresse email "{{ value }}" n\'est pas valide.',
                 ]),
             ],
         ])
             ->add('role', ChoiceType::class , [
             'mapped' => false,
+            'label' => 'Je suis un',
             'choices' => [
-                'Student' => 'student',
-                'Instructor' => 'instructor',
+                'Étudiant' => 'student',
+                'Enseignant' => 'instructor',
             ],
             'expanded' => true,
             'multiple' => false,
             'constraints' => [
                 new NotBlank([
-                    'message' => 'Please select a role',
+                    'message' => 'Veuillez sélectionner un rôle',
                 ]),
             ],
         ])
             ->add('agreeTerms', CheckboxType::class , [
             'mapped' => false,
+            'label' => 'J\'accepte les conditions',
             'constraints' => [
                 new IsTrue([
-                    'message' => 'You should agree to our terms.',
+                    'message' => 'Vous devez accepter nos conditions.',
                 ]),
             ],
         ])
             ->add('plainPassword', PasswordType::class , [
-            // instead of being set onto the object directly,
-            // this is read and encoded in the controller
             'mapped' => false,
+            'label' => 'Mot de passe',
             'attr' => ['autocomplete' => 'new-password'],
             'constraints' => [
                 new NotBlank([
-                    'message' => 'Please enter a password',
+                    'message' => 'Veuillez entrer un mot de passe',
                 ]),
                 new Length([
                     'min' => 6,
-                    'minMessage' => 'Your password should be at least {{ limit }} characters',
-                    // max length allowed by Symfony for security reasons
+                    'minMessage' => 'Votre mot de passe doit faire au moins {{ limit }} caractères',
                     'max' => 4096,
                 ]),
             ],

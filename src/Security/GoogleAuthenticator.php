@@ -45,43 +45,68 @@ class GoogleAuthenticator extends OAuth2Authenticator implements AuthenticationE
                 /** @var \League\OAuth2\Client\Provider\GoogleUser $googleUser */
                 $googleUser = $client->fetchUserFromToken($accessToken);
 
-                $email = $googleUser->getEmail();
+                $emailName = $googleUser->getEmail();
+                $googleId = $googleUser->getId();
 
-                // 1) Have they logged in with Google before? Easy!
-                $existingUser = $this->entityManager->getRepository(User::class)->findOneBy(['googleId' => $googleUser->getId()]);
+                // 1) Is this a signup flow or a login flow?
+                $session = $request->getSession();
+                $chosenRole = $session->get('oauth_role') ?: $request->cookies->get('oauth_role');
 
-                if ($existingUser) {
-                    return $existingUser;
+                // 2) Find existing user
+                $user = $this->entityManager->getRepository(User::class)->findOneBy(['googleId' => $googleId]);
+                if (!$user) {
+                    $user = $this->entityManager->getRepository(User::class)->findOneBy(['email' => $emailName]);
                 }
 
-                // 2) Have they signed up with this email before?
-                $user = $this->entityManager->getRepository(User::class)->findOneBy(['email' => $email]);
+                // 3) If it's a signup (role chosen) but user already exists, block it!
+                if ($chosenRole && $user) {
+                    throw new \Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException(
+                        'Cet email est déjà utilisé. Veuillez utiliser le bouton de connexion Google classique.'
+                    );
+                }
 
-                // 3) Create a new user if not
+                // 4) If no user found and NO role chosen (direct login)
+                if (!$user && !$chosenRole) {
+                     throw new \Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException(
+                        'MISSING_ACCOUNT' // Unique key for redirection logic
+                    );
+                }
+
+                // 5) Create or Link
                 if (!$user) {
                     $user = new User();
-                    $user->setEmail($email);
+                    $user->setEmail($emailName);
                     $user->setFullName($googleUser->getName());
-                    $user->setGoogleId($googleUser->getId());
+                    $user->setGoogleId($googleId);
                     $user->setCreatedAt(new \DateTimeImmutable());
-                    
-                    // Retrieve chosen role from session
-                    $session = $request->getSession();
-                    $chosenRole = $session->get('oauth_role', 'student');
-                    $session->remove('oauth_role'); // Clean up
-
-                    if ($chosenRole === 'instructor') {
-                        $user->setRoles(['ROLE_INSTRUCTOR']);
-                        $user->setRole('Instructor');
-                    } else {
-                        $user->setRoles(['ROLE_STUDENT']);
-                        $user->setRole('Student');
-                    }
-
-                    $user->setIsApproved(false); // Make them pending so Admin sees the request
+                    $user->setIsApproved(false);
                 } else {
-                    // Update existing user with Google ID
-                    $user->setGoogleId($googleUser->getId());
+                    // Link google ID if not already set (case where user signed up via email before)
+                    if (!$user->getGoogleId()) {
+                        $user->setGoogleId($googleId);
+                    }
+                }
+
+                if ($chosenRole) {
+                    $roleLabel = ucfirst(strtolower($chosenRole)); // 'Instructor' or 'Student'
+                    $roleConst = 'ROLE_' . strtoupper($chosenRole); 
+                    
+                    // Force update role and roles
+                    $user->setRole($roleLabel);
+                    $user->setRoles([$roleConst]);
+                    
+                    // Reset statuses for administrative review
+                    $user->setIsApproved(false);
+                    $user->setIsRejected(false);
+                    $user->setIsBlocked(false);
+                    
+                    // Cleanup session and cookie (cookie will expire anyway but good practice)
+                    $session->remove('oauth_role');
+                } elseif (!$user->getRole()) {
+                    // Critical fallback if no role exists yet (default to Student)
+                    $user->setRole('Student');
+                    $user->setRoles(['ROLE_STUDENT']);
+                    $user->setIsApproved(false);
                 }
 
                 $this->entityManager->persist($user);
@@ -98,27 +123,44 @@ class GoogleAuthenticator extends OAuth2Authenticator implements AuthenticationE
         $user = $token->getUser();
 
         if (in_array('ROLE_ADMIN', $user->getRoles(), true)) {
-            return new RedirectResponse($this->router->generate('admin_dashboard'));
+            $response = new RedirectResponse($this->router->generate('admin_dashboard'));
+            $response->headers->clearCookie('oauth_role');
+            return $response;
         }
 
         if (in_array('ROLE_INSTRUCTOR', $user->getRoles(), true)) {
-            return new RedirectResponse($this->router->generate('instructor_manage_courses'));
+            $response = new RedirectResponse($this->router->generate('instructor_dashboard'));
+            $response->headers->clearCookie('oauth_role');
+            return $response;
         }
 
         if (in_array('ROLE_STUDENT', $user->getRoles(), true)) {
-            return new RedirectResponse($this->router->generate('student_courses'));
+            $response = new RedirectResponse($this->router->generate('student_dashboard'));
+            $response->headers->clearCookie('oauth_role');
+            return $response;
         }
 
-        return new RedirectResponse($this->router->generate('app_home'));
+        $response = new RedirectResponse($this->router->generate('app_home'));
+        $response->headers->clearCookie('oauth_role');
+        return $response;
     }
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): ?Response
     {
         $message = strtr($exception->getMessageKey(), $exception->getMessageData());
 
+        if ($message === 'MISSING_ACCOUNT') {
+            $request->getSession()->getFlashBag()->add('danger', 'Aucun compte trouvé pour cet email. Veuillez d\'abord vous inscrire.');
+            $response = new RedirectResponse($this->router->generate('app_register'));
+            $response->headers->clearCookie('oauth_role');
+            return $response;
+        }
+
         $request->getSession()->getFlashBag()->add('danger', $message);
 
-        return new RedirectResponse($this->router->generate('app_login'));
+        $response = new RedirectResponse($this->router->generate('app_login'));
+        $response->headers->clearCookie('oauth_role');
+        return $response;
     }
 
    /**

@@ -58,11 +58,11 @@ class AppAuthenticator extends AbstractLoginFormAuthenticator
         }
 
         if (in_array('ROLE_INSTRUCTOR', $user->getRoles(), true)) {
-            return new RedirectResponse($this->urlGenerator->generate('instructor_manage_courses'));
+            return new RedirectResponse($this->urlGenerator->generate('instructor_dashboard'));
         }
 
         if (in_array('ROLE_STUDENT', $user->getRoles(), true)) {
-            return new RedirectResponse($this->urlGenerator->generate('student_courses'));
+            return new RedirectResponse($this->urlGenerator->generate('student_dashboard'));
         }
 
         return new RedirectResponse($this->urlGenerator->generate('app_home'));

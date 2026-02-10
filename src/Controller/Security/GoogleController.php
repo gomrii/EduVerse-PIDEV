@@ -12,14 +12,38 @@ class GoogleController extends AbstractController
     #[Route('/connect/google', name: 'connect_google')]
     public function connectAction(ClientRegistry $clientRegistry, \Symfony\Component\HttpFoundation\Request $request): RedirectResponse
     {
-        // Store the intended role in session if provided
-        $role = $request->query->get('role', 'student');
-        $request->getSession()->set('oauth_role', $role);
+        // Store the intended role in session and cookie if provided (e.g. from signup buttons)
+        $role = $request->query->get('role');
+        if ($role) {
+            $session = $request->getSession();
+            $session->set('oauth_role', $role);
+            $session->save(); // Force save session before redirect
 
-        // will redirect to Google!
-        return $clientRegistry
-            ->getClient('google') // key used in config/packages/knpu_oauth2_client.yaml
-            ->redirect([], []);
+            // Get the redirect response from the client
+            $response = $clientRegistry->getClient('google')->redirect([], []);
+            
+            // Add a cookie as a fallback with better persistence
+            $response->headers->setCookie(new \Symfony\Component\HttpFoundation\Cookie(
+                'oauth_role', 
+                $role, 
+                time() + 1800, // 30 minutes
+                '/', 
+                null, 
+                false, 
+                true, 
+                false, 
+                'lax'
+            ));
+            return $response;
+        }
+
+        // NO ROLE provided (Login flow)
+        $session = $request->getSession();
+        $session->remove('oauth_role');
+        
+        $response = $clientRegistry->getClient('google')->redirect([], []);
+        $response->headers->clearCookie('oauth_role'); // Ensure cookie is also cleared
+        return $response;
     }
 
     #[Route('/connect/google/check', name: 'connect_google_check')]

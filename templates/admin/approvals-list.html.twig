@@ -1,106 +1,132 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Admin - {{ type|capitalize }} Approvals{% endblock %}
+{% block title %}Approbations - {{ type|capitalize }} - EduVerse{% endblock %}
 
 {% block body %}
-<main>
-<nav class="navbar sidebar navbar-expand-xl navbar-dark bg-dark">
-	<div class="d-flex align-items-center">
-		<a class="navbar-brand" href="{{ path("app_home") }}">
-			<img class="navbar-brand-item" src="/assets/images/logo-light.svg" alt="">
-		</a>
-	</div>
-	
-	<div class="offcanvas offcanvas-start flex-row custom-scrollbar h-100" data-bs-backdrop="true" tabindex="-1" id="offcanvasSidebar">
-		<div class="offcanvas-body sidebar-content d-flex flex-column bg-dark">
-			<ul class="navbar-nav flex-column" id="navbar-sidebar">
-				<li class="nav-item"><a href="{{ path('admin_dashboard') }}" class="nav-link"><i class="bi bi-house fa-fw me-2"></i>Dashboard</a></li>
-				<li class="nav-item ms-2 my-2">Pages</li>
-				<li class="nav-item">
-					<a class="nav-link" data-bs-toggle="collapse" href="#collapsepage" role="button" aria-expanded="false" aria-controls="collapsepage">
-						<i class="bi bi-basket fa-fw me-2"></i>Courses
-					</a>
-					<ul class="nav collapse flex-column" id="collapsepage" data-bs-parent="#navbar-sidebar">
-						<li class="nav-item"> <a class="nav-link" href="{{ path('admin_approvals', {type: 'courses'}) }}">Course Requests</a></li>
-						<li class="nav-item"> <a class="nav-link" href="{{ path('admin_instructors') }}">Approved Instructors</a></li>
-					</ul>
-				</li>
-				<li class="nav-item"> <a class="nav-link" href="{{ path('admin_students') }}"><i class="fas fa-user-graduate fa-fw me-2"></i>Students</a></li>
-				<li class="nav-item">
-					<a class="nav-link" data-bs-toggle="collapse" href="#collapseRequests" role="button" aria-expanded="false" aria-controls="collapseRequests">
-						<i class="fas fa-user-check fa-fw me-2"></i>Requests
-					</a>
-					<ul class="nav collapse flex-column" id="collapseRequests" data-bs-parent="#navbar-sidebar">
-						<li class="nav-item"> <a class="nav-link" href="{{ path('admin_instructor_requests') }}">Instructor requests</a></li>
-						<li class="nav-item"> <a class="nav-link" href="{{ path('admin_student_requests') }}">Student requests</a></li>
-					</ul>
-				</li>
-				<li class="nav-item"> <a class="nav-link {% if type == 'clubs' %}active{% endif %}" href="{{ path('admin_approvals', {type: 'clubs'}) }}"><i class="fas fa-users fa-fw me-2"></i>Club Approvals</a></li>
-				<li class="nav-item"> <a class="nav-link {% if type == 'formations' %}active{% endif %}" href="{{ path('admin_approvals', {type: 'formations'}) }}"><i class="fas fa-graduation-cap fa-fw me-2"></i>Formation Approvals</a></li>
-                <li class="nav-item"> <a class="nav-link {% if type == 'evaluations' %}active{% endif %}" href="{{ path('admin_approvals', {type: 'evaluations'}) }}"><i class="fas fa-star fa-fw me-2"></i>Evaluation Approvals</a></li>
-				<li class="nav-item text-danger bg-danger-soft-hover"> <a class="nav-link" href="{{ path('app_logout') }}"><i class="fas fa-sign-out-alt fa-fw me-2"></i>Sign Out</a></li>
-			</ul>
-		</div>
-	</div>
-</nav>
+<div class="flex min-h-screen bg-gray-100">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-edu-blue text-white flex-shrink-0 hidden md:block">
+        <div class="p-6">
+            <a href="{{ path('app_home') }}" class="flex items-center gap-3 mb-10 hover:opacity-80 transition">
+                <div class="w-8 h-8 bg-white text-edu-blue rounded-lg flex items-center justify-center font-bold text-lg">EV</div>
+                <span class="text-xl font-black italic">EduVerse</span>
+            </a>
+            
+            <nav class="space-y-2">
+                <a href="{{ path('admin_dashboard') }}" class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition">
+                    <i class="fas fa-home w-5"></i>
+                    <span class="font-bold">Dashboard</span>
+                </a>
+                <div class="pt-4 pb-2 text-xs font-bold text-gray-400 uppercase tracking-widest">Utilisateurs</div>
+                <a href="{{ path('admin_students') }}" class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition">
+                    <i class="fas fa-user-graduate w-5"></i>
+                    <span>Étudiants</span>
+                </a>
+                <a href="{{ path('admin_instructors') }}" class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition">
+                    <i class="fas fa-chalkboard-teacher w-5"></i>
+                    <span>Enseignants</span>
+                </a>
+                <div class="pt-4 pb-2 text-xs font-bold text-gray-400 uppercase tracking-widest">Approbations</div>
+                <a href="{{ path('admin_instructor_requests') }}" class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition">
+                    <i class="fas fa-user-check w-5"></i>
+                    <span>Demandes Enseignants</span>
+                </a>
+                <a href="{{ path('admin_student_requests') }}" class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition">
+                    <i class="fas fa-graduation-cap w-5"></i>
+                    <span>Demandes Étudiants</span>
+                </a>
+                <a href="{{ path('admin_approvals', {type: 'courses'}) }}" class="flex items-center gap-3 p-3 rounded-xl {{ type == 'courses' ? 'sidebar-active' : 'hover:bg-white/5 transition' }}">
+                    <i class="fas fa-book w-5"></i>
+                    <span>Cours</span>
+                </a>
+                <a href="{{ path('admin_approvals', {type: 'clubs'}) }}" class="flex items-center gap-3 p-3 rounded-xl {{ type == 'clubs' ? 'sidebar-active' : 'hover:bg-white/5 transition' }}">
+                    <i class="fas fa-users w-5"></i>
+                    <span>Clubs</span>
+                </a>
+                <a href="{{ path('admin_approvals', {type: 'formations'}) }}" class="flex items-center gap-3 p-3 rounded-xl {{ type == 'formations' ? 'sidebar-active' : 'hover:bg-white/5 transition' }}">
+                    <i class="fas fa-certificate w-5"></i>
+                    <span>Formations</span>
+                </a>
+                <a href="{{ path('admin_approvals', {type: 'evaluations'}) }}" class="flex items-center gap-3 p-3 rounded-xl {{ type == 'evaluations' ? 'sidebar-active' : 'hover:bg-white/5 transition' }}">
+                    <i class="fas fa-star w-5"></i>
+                    <span>Évaluations</span>
+                </a>
+            </nav>
+        </div>
+        
+        <div class="mt-auto p-6 border-t border-white/10">
+            <a href="{{ path('app_logout') }}" class="flex items-center gap-3 text-red-400 font-bold hover:text-red-300 transition">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Déconnexion</span>
+            </a>
+        </div>
+    </aside>
 
-<div class="page-content">
-	<nav class="navbar top-bar navbar-light border-bottom py-0 py-xl-3">
-		<div class="container-fluid p-0">
-			<div class="d-flex align-items-center w-100">
-				<div class="navbar-expand-xl sidebar-offcanvas-menu">
-					<button class="navbar-toggler me-auto" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasSidebar" aria-controls="offcanvasSidebar">
-						<i class="bi bi-text-right fa-fw h2 lh-0 mb-0"></i>
-					</button>
-				</div>
-                <h4 class="mb-0 ms-2">{{ type|capitalize }} Approvals</h4>
-			</div>
-		</div>
-	</nav>
+    <!-- Main Content -->
+    <main class="flex-1 p-8">
+        <header class="flex justify-between items-center mb-10">
+            <div>
+                <h1 class="text-3xl font-black text-edu-blue uppercase">Approbations : {{ type|capitalize }}</h1>
+                <p class="text-gray-500 font-medium">Gérez les demandes de validation pour les {{ type }}.</p>
+            </div>
+            <div class="flex gap-4">
+                <div class="w-12 h-12 bg-edu-blue rounded-2xl flex items-center justify-center text-white font-bold">AD</div>
+            </div>
+        </header>
 
-	<div class="page-content-wrapper border">
-		<div class="row">
-			<div class="col-12 mb-3">
-				<h1 class="h3 mb-2 mb-sm-0">Pending {{ type|capitalize }}</h1>
-			</div>
-		</div>
-			
-		<div class="card bg-transparent">
-			<div class="card-body px-0">
-				<div class="table-responsive border-0">
-					<table class="table table-dark-gray align-middle p-4 mb-0 table-hover">
-						<thead>
-							<tr>
-								<th scope="col" class="border-0 rounded-start">Title / Name</th>
-								<th scope="col" class="border-0">Description / Content</th>
-								<th scope="col" class="border-0 rounded-end">Action</th>
-							</tr>
-						</thead>
-						<tbody>
-							{% for item in items %}
-							<tr>
-								<td>
-									<h6 class="mb-0">{{ item.name ?? item.title ?? 'N/A' }}</h6>
-								</td>
-								<td>
-                                    {{ item.description ?? item.content ?? 'No description' }}
+        {% for message in app.flashes('success') %}
+            <div class="bg-green-50 text-green-600 p-4 rounded-2xl mb-8 font-bold border border-green-100 flex items-center gap-3">
+                <i class="fas fa-check-circle"></i>
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <div class="bg-white rounded-[2rem] border shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="bg-gray-50 border-b">
+                            <th class="px-8 py-6 text-xs font-black text-edu-blue uppercase tracking-widest">Titre / Nom</th>
+                            <th class="px-8 py-6 text-xs font-black text-edu-blue uppercase tracking-widest">Description</th>
+                            <th class="px-8 py-6 text-xs font-black text-edu-blue uppercase tracking-widest text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y">
+                        {% for item in items %}
+                            <tr class="hover:bg-gray-50/50 transition">
+                                <td class="px-8 py-6">
+                                    <div class="font-bold text-edu-blue">{{ item.name ?? item.title ?? 'N/A' }}</div>
                                 </td>
-								<td>
-									<a href="{{ path('admin_item_approve', {'type': type, 'id': item.id}) }}" class="btn btn-sm btn-success mb-1">Approve</a>
-									<a href="{{ path('admin_item_reject', {'type': type, 'id': item.id}) }}" class="btn btn-sm btn-danger mb-1">Reject</a>
-								</td>
-							</tr>
-                            {% else %}
-                            <tr><td colspan="3" class="text-center">No pending {{ type }}.</td></tr>
-							{% endfor %}
-						</tbody>
-					</table>
-				</div>
-			</div>
-
-            {% include '_pagination.html.twig' %}
-		</div>
-	</div>
+                                <td class="px-8 py-6">
+                                    <div class="text-sm text-gray-500 max-w-md truncate">
+                                        {{ item.description ?? item.content ?? 'Pas de description' }}
+                                    </div>
+                                </td>
+                                <td class="px-8 py-6">
+                                    <div class="flex justify-end gap-3">
+                                        <a href="{{ path('admin_item_approve', {'type': type, 'id': item.id}) }}" class="bg-green-500 text-white px-4 py-2 rounded-xl text-xs font-black hover:bg-green-600 transition shadow-lg shadow-green-100">
+                                            Approuver
+                                        </a>
+                                        <a href="{{ path('admin_item_reject', {'type': type, 'id': item.id}) }}" class="bg-red-500 text-white px-4 py-2 rounded-xl text-xs font-black hover:bg-red-600 transition shadow-lg shadow-red-100">
+                                            Rejeter
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="3" class="px-8 py-20 text-center">
+                                    <div class="w-20 h-20 bg-gray-50 text-gray-300 rounded-3xl flex items-center justify-center mx-auto mb-4">
+                                        <i class="fas fa-inbox text-3xl"></i>
+                                    </div>
+                                    <p class="text-gray-400 font-bold">Aucune demande en attente pour cette catégorie.</p>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
 </div>
-</main>
 {% endblock %}

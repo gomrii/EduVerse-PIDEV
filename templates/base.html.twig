@@ -1,110 +1,95 @@
 <!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-        <meta name="author" content="Education Platform">
-        <meta name="description" content="Education Platform - LMS, Courses, and Learning">
-        <title>{% block title %}Education Platform{% endblock %}</title>
-        
-        <!-- Favicon -->
-        <link rel="icon" href="{{ asset('images/favicon.ico') }}">
-
-        <!-- Google Font -->
-        <link rel="preconnect" href="https://fonts.googleapis.com/">
-        <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap">
-
-        <!-- Plugins CSS -->
-        <link rel="stylesheet" type="text/css" href="{{ asset('vendor/font-awesome/css/all.min.css') }}">
-        <link rel="stylesheet" type="text/css" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.css') }}">
-        <link rel="stylesheet" type="text/css" href="{{ asset('vendor/tiny-slider/tiny-slider.css') }}">
-        <link rel="stylesheet" type="text/css" href="{{ asset('vendor/glightbox/css/glightbox.css') }}">
-
-        <!-- Theme CSS -->
-        <link rel="stylesheet" type="text/css" href="{{ asset('css/style.css') }}">
-        
-        <!-- Dark mode script -->
-        <script>
-            const storedTheme = localStorage.getItem('theme')
-            const getPreferredTheme = () => {
-                if (storedTheme) return storedTheme
-                return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'light'
-            }
-            const setTheme = function (theme) {
-                if (theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                    document.documentElement.setAttribute('data-bs-theme', 'dark')
-                } else {
-                    document.documentElement.setAttribute('data-bs-theme', theme)
-                }
-            }
-            setTheme(getPreferredTheme())
-        </script>
-        
-        {% block stylesheets %}{% endblock %}
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
-    </head>
-    <body>
-        <div class="container mt-3">
-            {% for label, messages in app.flashes %}
-                {% for message in messages %}
-                    <div class="alert alert-{{ label == 'danger' ? 'danger' : (label == 'success' ? 'success' : 'info') }} alert-dismissible fade show" role="alert">
-                        {{ message|raw }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                {% endfor %}
-            {% endfor %}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EduVerse - Plateforme Éducative{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --edu-blue: #0A2647;
+            --edu-orange: #FF8C00;
+            --edu-light-blue: #E1E9F4;
+        }
+        .bg-edu-blue { background-color: var(--edu-blue); }
+        .text-edu-orange { color: var(--edu-orange); }
+        .bg-edu-orange { background-color: var(--edu-orange); }
+        .text-edu-blue { color: var(--edu-blue); }
+        .sidebar-active { 
+            border-right: 4px solid var(--edu-orange);
+            background: rgba(255,255,255,0.05);
+        }
+    </style>
+    {% block stylesheets %}{% endblock %}
+    {% block javascripts %}
+        {% block importmap %}{{ importmap('app') }}{% endblock %}
+    {% endblock %}
+</head>
+<body class="bg-gray-50 text-gray-900 font-sans">
+    <!-- HEADER / NAV -->
+    <nav class="bg-white border-b sticky top-0 z-50 px-8 py-4 flex justify-between items-center shadow-sm">
+        <div class="flex items-center gap-3">
+            <a href="{{ path('app_home') }}" class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-edu-blue rounded-xl flex items-center justify-center text-white font-bold text-xl">EV</div>
+                <span class="text-2xl font-black text-edu-blue italic tracking-tighter">EduVerse</span>
+            </a>
         </div>
+        <div class="hidden md:flex gap-8 font-semibold text-gray-600">
+            <a href="{{ path('app_home') }}" class="hover:text-edu-orange">Accueil</a>
+            {% if is_granted('ROLE_ADMIN') %}
+                <a href="{{ path('admin_dashboard') }}" class="hover:text-edu-orange">Administration</a>
+            {% endif %}
+            {% if is_granted('ROLE_INSTRUCTOR') %}
+                <a href="{{ path('instructor_dashboard') }}" class="hover:text-edu-orange">Espace Enseignant</a>
+            {% endif %}
+            {% if is_granted('ROLE_STUDENT') %}
+                <a href="{{ path('student_dashboard') }}" class="hover:text-edu-orange">Espace Étudiant</a>
+            {% endif %}
+        </div>
+        <div class="flex gap-4 items-center">
+            {% if app.user %}
+                <span class="text-sm font-medium text-gray-700">{{ app.user.userIdentifier }}</span>
+                <a href="{{ path('app_logout') }}" class="font-bold text-edu-blue">Déconnexion</a>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="font-bold text-edu-blue">Connexion</a>
+                <a href="{{ path('app_register') }}" class="bg-edu-orange text-white px-6 py-2 rounded-full font-bold shadow-lg">S'inscrire</a>
+            {% endif %}
+        </div>
+    </nav>
 
-        {% block body %}{% endblock %}
-        
-        <!-- Bootstrap Bundle JS -->
-        <!-- Bootstrap Bundle JS (Managed by AssetMapper) -->
-        
-        <!-- Vendor Scripts -->
-        <script src="{{ asset('vendor/tiny-slider/tiny-slider.js') }}"></script>
-        <script src="{{ asset('vendor/glightbox/js/glightbox.js') }}"></script>
-        <script src="{{ asset('vendor/purecounterjs/dist/purecounter_vanilla.js') }}"></script>
-        
-        <!-- App Scripts -->
-        <script src="{{ asset('js/functions.js') }}"></script>
-        
-        <!-- Dark mode toggle handler -->
-        <script>
-            window.addEventListener('DOMContentLoaded', () => {
-                var el = document.querySelector('.theme-icon-active');
-                if(el != 'undefined' && el != null) {
-                    const showActiveTheme = theme => {
-                        const activeThemeIcon = document.querySelector('.theme-icon-active use')
-                        const btnToActive = document.querySelector(`[data-bs-theme-value="${theme}"]`)
-                        const svgOfActiveBtn = btnToActive.querySelector('.mode-switch use').getAttribute('href')
-                        document.querySelectorAll('[data-bs-theme-value]').forEach(element => {
-                            element.classList.remove('active')
-                        })
-                        btnToActive.classList.add('active')
-                        activeThemeIcon.setAttribute('href', svgOfActiveBtn)
-                    }
-                    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-                        if (storedTheme !== 'light' && storedTheme !== 'dark') {
-                            setTheme(getPreferredTheme())
-                        }
-                    })
-                    showActiveTheme(getPreferredTheme())
-                    document.querySelectorAll('[data-bs-theme-value]')
-                        .forEach(toggle => {
-                            toggle.addEventListener('click', () => {
-                                const theme = toggle.getAttribute('data-bs-theme-value')
-                                localStorage.setItem('theme', theme)
-                                setTheme(theme)
-                                showActiveTheme(theme)
-                            })
-                        })
-                }
-            })
-        </script>
-    </body>
+    <!-- Flash Messages -->
+    <div class="container mx-auto px-8 mt-4">
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="p-4 mb-4 rounded-lg {% if label == 'success' %}bg-green-100 text-green-700{% elseif label == 'danger' %}bg-red-100 text-red-700{% else %}bg-blue-100 text-blue-700{% endif %}">
+                    {{ message|raw }}
+                </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+
+    {% block body %}{% endblock %}
+
+    <!-- FOOTER -->
+    <footer class="bg-edu-blue text-white pt-20 pb-10 border-t-8 border-edu-orange mt-20">
+        <div class="container mx-auto px-8 text-center">
+            <div class="w-16 h-16 bg-white text-edu-blue rounded-2xl flex items-center justify-center font-black text-2xl mx-auto mb-6">EV</div>
+            <h3 class="text-2xl font-black italic mb-4">EduVerse</h3>
+            <p class="text-gray-400 max-w-md mx-auto mb-10 text-sm">Projet Intégré Développement Web Java & Symfony. Développé par une équipe de 5 personnes pour la validation du module GL & Symfony 6.4.</p>
+            <div class="flex justify-center gap-6 mb-10 text-xl">
+                <a href="#" class="hover:text-edu-orange"><i class="fab fa-facebook"></i></a>
+                <a href="#" class="hover:text-edu-orange"><i class="fab fa-linkedin"></i></a>
+                <a href="#" class="hover:text-edu-orange"><i class="fab fa-github"></i></a>
+            </div>
+            <div class="border-t border-gray-800 pt-8 text-gray-500 text-sm">
+                &copy; {{ "now"|date("Y") }} EduVerse Platform. Tous droits réservés.
+            </div>
+        </div>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+</body>
 </html>
 
 

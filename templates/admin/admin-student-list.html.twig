@@ -1,170 +1,166 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Admin - Student List{% endblock %}
-
-{% block stylesheets %}
-<style>
-    @media print {
-        .navbar, .sidebar, .top-bar, .card-header, .btn, .back-top {
-            display: none !important;
-        }
-        .page-content {
-            margin-left: 0 !important;
-            padding: 0 !important;
-        }
-        .table {
-            width: 100% !important;
-        }
-    }
-</style>
-{% endblock %}
+{% block title %}Admin - Gestion Étudiants - EduVerse{% endblock %}
 
 {% block body %}
-<!-- **************** MAIN CONTENT START **************** -->
-<main>
-	
-<!-- Sidebar START -->
-<nav class="navbar sidebar navbar-expand-xl navbar-dark bg-dark">
-	<div class="d-flex align-items-center">
-		<a class="navbar-brand" href="{{ path("app_home") }}">
-			<img class="navbar-brand-item" src="/assets/images/logo-light.svg" alt="">
-		</a>
-	</div>
-	
-	<div class="offcanvas offcanvas-start flex-row custom-scrollbar h-100" data-bs-backdrop="true" tabindex="-1" id="offcanvasSidebar">
-		<div class="offcanvas-body sidebar-content d-flex flex-column bg-dark">
-			<ul class="navbar-nav flex-column" id="navbar-sidebar">
-				<li class="nav-item"><a href="{{ path('admin_dashboard') }}" class="nav-link"><i class="bi bi-house fa-fw me-2"></i>Dashboard</a></li>
-				<li class="nav-item ms-2 my-2">Pages</li>
-				<li class="nav-item"> <a class="nav-link" href="{{ path('admin_instructors') }}"><i class="fas fa-user-tie fa-fw me-2"></i>Instructors</a></li>
-				<li class="nav-item"> <a class="nav-link active" href="{{ path('admin_students') }}"><i class="fas fa-user-graduate fa-fw me-2"></i>Students</a></li>
-				<li class="nav-item">
-					<a class="nav-link" data-bs-toggle="collapse" href="#collapseRequests" role="button" aria-expanded="false" aria-controls="collapseRequests">
-						<i class="fas fa-user-check fa-fw me-2"></i>Requests
-					</a>
-					<ul class="nav collapse flex-column" id="collapseRequests" data-bs-parent="#navbar-sidebar">
-						<li class="nav-item"> <a class="nav-link" href="{{ path('admin_instructor_requests') }}">Instructor requests</a></li>
-						<li class="nav-item"> <a class="nav-link" href="{{ path('admin_student_requests') }}">Student requests</a></li>
-					</ul>
-				</li>
-				<li class="nav-item text-danger bg-danger-soft-hover"> <a class="nav-link" href="{{ path('app_logout') }}"><i class="fas fa-sign-out-alt fa-fw me-2"></i>Sign Out</a></li>
-			</ul>
-		</div>
-	</div>
-</nav>
-
-<div class="page-content">
-	<nav class="navbar top-bar navbar-light border-bottom py-0 py-xl-3">
-		<div class="container-fluid p-0">
-			<div class="d-flex align-items-center w-100">
-				<div class="navbar-expand-xl sidebar-offcanvas-menu">
-					<button class="navbar-toggler me-auto" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasSidebar" aria-controls="offcanvasSidebar">
-						<i class="bi bi-text-right fa-fw h2 lh-0 mb-0"></i>
-					</button>
-				</div>
-                <h4 class="mb-0 ms-2">Student Management</h4>
-			</div>
-		</div>
-	</nav>
-
-	<div class="page-content-wrapper border">
-		<div class="row g-3 align-items-center justify-content-between mb-3">
-			<div class="col-md-8">
-				<h1 class="h3 mb-2 mb-sm-0">Students</h1>
-			</div>
-			<div class="col-md-4 text-end">
-                <a href="{{ path('admin_user_add', {role: 'student'}) }}" class="btn btn-primary mb-0"><i class="bi bi-plus-lg me-2"></i>Add Student</a>
-			</div>
-		</div>
-			
-		<div class="card bg-transparent">
-			<div class="card-header bg-transparent border-bottom px-0">
-				<div class="row g-3 align-items-center justify-content-between">
-					<div class="col-md-8">
-						<form class="rounded position-relative" method="get" action="{{ path('admin_students') }}">
-							<input class="form-control bg-transparent" type="search" name="q" value="{{ search }}" placeholder="Search by name or email" aria-label="Search">
-							<button class="bg-transparent p-2 position-absolute top-50 end-0 translate-middle-y border-0 text-primary-hover text-reset" type="submit">
-								<i class="fas fa-search fs-6 "></i>
-							</button>
-						</form>
-					</div>
-				<div class="col-md-3 text-end">
-                    <a href="{{ path('admin_students_export') }}" class="btn btn-primary-soft mb-0"><i class="bi bi-file-earmark-pdf me-2"></i>Export to PDF</a>
-				</div>
-				</div>
-			</div>
-
-			<div class="card-body px-0">
-				<div class="table-responsive border-0">
-					<table class="table table-dark-gray align-middle p-4 mb-0 table-hover">
-						<thead>
-							<tr>
-								<th scope="col" class="border-0 rounded-start">
-                                    <a href="{{ path('admin_students', app.request.query.all|merge({'sort': 'fullName', 'direction': sort == 'fullName' and direction == 'asc' ? 'desc' : 'asc'})) }}" class="d-flex align-items-center text-decoration-none {{ sort == 'fullName' ? 'text-primary fw-bold' : 'text-body' }}">
-                                        Student name
-                                        <span class="ms-2">
-                                            {% if sort == 'fullName' %}
-                                                <i class="bi bi-sort-{{ direction == 'asc' ? 'alpha-down' : 'alpha-up' }} fs-6"></i>
-                                            {% else %}
-                                                <i class="bi bi-arrow-down-up text-muted opacity-50"></i>
-                                            {% endif %}
-                                        </span>
-                                    </a>
-                                </th>
-								<th scope="col" class="border-0">
-                                    <a href="{{ path('admin_students', app.request.query.all|merge({'sort': 'id', 'direction': sort == 'id' and direction == 'asc' ? 'desc' : 'asc'})) }}" class="d-flex align-items-center text-decoration-none {{ sort == 'id' ? 'text-primary fw-bold' : 'text-body' }}">
-                                        Join date
-                                        <span class="ms-2">
-                                            {% if sort == 'id' %}
-                                                <i class="bi bi-sort-{{ direction == 'asc' ? 'numeric-down' : 'numeric-up' }} fs-6"></i>
-                                            {% else %}
-                                                <i class="bi bi-arrow-down-up text-muted opacity-50"></i>
-                                            {% endif %}
-                                        </span>
-                                    </a>
-                                </th>
-								<th scope="col" class="border-0">Status</th>
-								<th scope="col" class="border-0 rounded-end">Action</th>
-							</tr>
-						</thead>
-						<tbody>
-							{% for student in pagination.items %}
-							<tr>
-								<td>
-									<div class="d-flex align-items-center position-relative">
-										<div class="mb-0 ms-2">
-											<h6 class="mb-0">{{ student.fullName }}</h6>
-											<span class="text-body small">{{ student.email }}</span>
-										</div>
-									</div>
-								</td>
-								<td>{{ student.createdAt|date('d M Y') }}</td>
-								<td>
-									{% if student.isBlocked %}
-										<span class="badge bg-danger">Blocked</span>
-									{% else %}
-										<span class="badge bg-success">Active</span>
-									{% endif %}
-								</td>
-								<td>
-									<a href="{{ path('admin_user_edit', {'id': student.id}) }}" class="btn btn-sm btn-info-soft me-1 mb-1">Edit</a>
-									<a href="{{ path('admin_user_toggle_block', {'id': student.id}) }}" class="btn btn-sm {{ student.isBlocked ? 'btn-success-soft' : 'btn-danger-soft' }} me-1 mb-1">
-										{{ student.isBlocked ? 'Unblock' : 'Block' }}
-									</a>
-									<a href="{{ path('admin_user_delete', {'id': student.id}) }}" class="btn btn-sm btn-danger mb-1" onclick="return confirm('Are you sure?')">Delete</a>
-								</td>
-							</tr>
-                            {% else %}
-                            <tr><td colspan="4" class="text-center">No students found.</td></tr>
-							{% endfor %}
-						</tbody>
-					</table>
-				</div>
-			</div>
+<div class="flex min-h-screen bg-gray-100">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-edu-blue text-white flex-shrink-0 hidden md:block">
+        <div class="p-6">
+            <a href="{{ path('app_home') }}" class="flex items-center gap-3 mb-10 hover:opacity-80 transition">
+                <div class="w-8 h-8 bg-white text-edu-blue rounded-lg flex items-center justify-center font-bold text-lg">EV</div>
+                <span class="text-xl font-black italic">EduVerse</span>
+            </a>
             
-            {% include '_pagination.html.twig' with {'pages': pagination.pages, 'current_page': pagination.current_page} %}
-		</div>
-	</div>
+            <nav class="space-y-2">
+                <a href="{{ path('admin_dashboard') }}" class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition">
+                    <i class="fas fa-home w-5"></i>
+                    <span>Dashboard</span>
+                </a>
+                <div class="pt-4 pb-2 text-xs font-bold text-gray-400 uppercase tracking-widest">Utilisateurs</div>
+                <a href="{{ path('admin_students') }}" class="flex items-center gap-3 p-3 rounded-xl sidebar-active">
+                    <i class="fas fa-user-graduate w-5"></i>
+                    <span class="font-bold">Étudiants</span>
+                </a>
+                <a href="{{ path('admin_instructors') }}" class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition">
+                    <i class="fas fa-chalkboard-teacher w-5"></i>
+                    <span>Enseignants</span>
+                </a>
+                <div class="pt-4 pb-2 text-xs font-bold text-gray-400 uppercase tracking-widest">Approbations</div>
+                <a href="{{ path('admin_instructor_requests') }}" class="flex items-center justify-between p-3 rounded-xl hover:bg-white/5 transition">
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-user-check w-5"></i>
+                        <span>Demandes Enseignants</span>
+                    </div>
+                </a>
+                <a href="{{ path('admin_student_requests') }}" class="flex items-center justify-between p-3 rounded-xl hover:bg-white/5 transition">
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-graduation-cap w-5"></i>
+                        <span>Demandes Étudiants</span>
+                    </div>
+                </a>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-8">
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-10">
+            <div>
+                <h1 class="text-3xl font-black text-edu-blue">Gestion Étudiants</h1>
+                <p class="text-gray-500 mt-1">Gérez, bloquez et approuvez vos étudiants.</p>
+            </div>
+            <div class="flex gap-4">
+                <a href="{{ path('admin_students_export') }}" class="flex items-center gap-2 bg-white border px-6 py-3 rounded-2xl font-bold text-gray-600 shadow-sm hover:shadow-md transition">
+                    <i class="fas fa-file-pdf text-edu-orange"></i>
+                    Export PDF
+                </a>
+                <a href="{{ path('admin_user_add', {role: 'student'}) }}" class="flex items-center gap-2 bg-edu-orange text-white px-6 py-3 rounded-2xl font-bold shadow-lg shadow-orange-200 hover:scale-105 transition">
+                    <i class="fas fa-plus"></i>
+                    Ajouter Étudiant
+                </a>
+            </div>
+        </header>
+
+        <!-- Search & Filter Card -->
+        <div class="bg-white p-6 rounded-3xl border shadow-sm mb-8">
+            <form method="get" action="{{ path('admin_students') }}" class="flex gap-4">
+                <div class="relative flex-1">
+                    <i class="fas fa-search absolute left-5 top-1/2 -translate-y-1/2 text-gray-300"></i>
+                    <input type="search" name="q" value="{{ search }}" placeholder="Rechercher par nom ou email..." 
+                           class="w-full pl-12 pr-4 py-4 bg-gray-50 border rounded-2xl focus:ring-2 focus:ring-edu-orange focus:border-edu-orange outline-none transition uppercase text-xs font-bold tracking-wider">
+                </div>
+                <button type="submit" class="bg-edu-blue text-white px-8 rounded-2xl font-bold">Filtrer</button>
+            </form>
+        </div>
+
+        <!-- Table Card -->
+        <div class="bg-white rounded-[2rem] border overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-edu-blue text-white border-b border-edu-blue">
+                        <tr>
+                            <th class="p-6 font-bold uppercase text-xs tracking-widest">
+                                <a href="{{ path('admin_students', app.request.query.all|merge({'sort': 'fullName', 'direction': sort == 'fullName' and direction == 'asc' ? 'desc' : 'asc'})) }}" class="flex items-center gap-2">
+                                    Étudiant
+                                    <i class="fas fa-sort opacity-50"></i>
+                                </a>
+                            </th>
+                            <th class="p-6 font-bold uppercase text-xs tracking-widest">
+                                <a href="{{ path('admin_students', app.request.query.all|merge({'sort': 'id', 'direction': sort == 'id' and direction == 'asc' ? 'desc' : 'asc'})) }}" class="flex items-center gap-2">
+                                    Date d'inscription
+                                    <i class="fas fa-sort opacity-50"></i>
+                                </a>
+                            </th>
+                            <th class="p-6 font-bold uppercase text-xs tracking-widest">Statut</th>
+                            <th class="p-6 font-bold uppercase text-xs tracking-widest text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y">
+                        {% for student in pagination.items %}
+                        <tr class="hover:bg-blue-50/50 transition group">
+                            <td class="p-6">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-10 h-10 bg-edu-light-blue rounded-xl flex items-center justify-center text-edu-blue font-bold">
+                                        {{ student.fullName|slice(0, 2)|upper }}
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-edu-blue">{{ student.fullName }}</p>
+                                        <p class="text-xs text-gray-400">{{ student.email }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="p-6">
+                                <span class="text-sm font-medium text-gray-600">{{ student.createdAt|date('d M Y') }}</span>
+                            </td>
+                            <td class="p-6">
+                                {% if student.isBlocked %}
+                                    <span class="bg-red-100 text-red-600 px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider">
+                                        <i class="fas fa-user-slash mr-1"></i>Bloqué
+                                    </span>
+                                {% else %}
+                                    <span class="bg-green-100 text-green-600 px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider">
+                                        <i class="fas fa-check-circle mr-1"></i>Actif
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="p-6">
+                                <div class="flex justify-center gap-3">
+                                    <a href="{{ path('admin_user_edit', {'id': student.id}) }}" class="w-10 h-10 bg-gray-50 text-blue-600 rounded-xl flex items-center justify-center hover:bg-blue-600 hover:text-white transition shadow-sm">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{{ path('admin_user_toggle_block', {'id': student.id}) }}" 
+                                       class="w-10 h-10 {% if student.isBlocked %}bg-green-50 text-green-600 hover:bg-green-600{% else %}bg-red-50 text-red-600 hover:bg-red-600{% endif %} rounded-xl flex items-center justify-center hover:text-white transition shadow-sm"
+                                       title="{{ student.isBlocked ? 'Débloquer' : 'Bloquer' }}">
+                                        <i class="fas {{ student.isBlocked ? 'fa-user-check' : 'fa-user-lock' }}"></i>
+                                    </a>
+                                    <a href="{{ path('admin_user_delete', {'id': student.id}) }}" 
+                                       class="w-10 h-10 bg-gray-50 text-red-600 rounded-xl flex items-center justify-center hover:bg-red-600 hover:text-white transition shadow-sm"
+                                       onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet étudiant ?')"
+                                       title="Supprimer">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="p-20 text-center">
+                                <div class="opacity-20 mb-4">
+                                    <i class="fas fa-users text-6xl"></i>
+                                </div>
+                                <p class="text-gray-400 font-bold uppercase tracking-widest">Aucun étudiant trouvé</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="p-6 bg-gray-50 border-t">
+                {% include '_pagination.html.twig' with {'pages': pagination.pages, 'current_page': pagination.current_page} %}
+            </div>
+        </div>
+    </main>
 </div>
-</main>
 {% endblock %}

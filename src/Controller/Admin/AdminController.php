@@ -44,10 +44,10 @@ class AdminController extends AbstractController
         $allUsers = $userRepository->findAll();
         
         $stats = [
-            'total_students' => count(array_filter($allUsers, fn($u) => in_array('ROLE_STUDENT', $u->getRoles()))),
-            'active_instructors' => count(array_filter($allUsers, fn($u) => in_array('ROLE_INSTRUCTOR', $u->getRoles()) && $u->isApproved() && !$u->isRejected())),
-            'pending_instructors' => count(array_filter($allUsers, fn($u) => in_array('ROLE_INSTRUCTOR', $u->getRoles()) && !$u->isApproved() && !$u->isRejected())),
-            'pending_students' => count(array_filter($allUsers, fn($u) => in_array('ROLE_STUDENT', $u->getRoles()) && !$u->isApproved() && !$u->isRejected())),
+            'total_students' => count(array_filter($allUsers, fn($u) => $u->getRole() === 'Student')),
+            'active_instructors' => count(array_filter($allUsers, fn($u) => $u->getRole() === 'Instructor' && $u->isApproved() && !$u->isRejected())),
+            'pending_instructors' => count(array_filter($allUsers, fn($u) => $u->getRole() === 'Instructor' && !$u->isApproved() && !$u->isRejected())),
+            'pending_students' => count(array_filter($allUsers, fn($u) => $u->getRole() === 'Student' && !$u->isApproved() && !$u->isRejected())),
             'blocked_users' => count(array_filter($allUsers, fn($u) => $u->isBlocked())),
             'pending_courses' => count($courseRepo->findBy(['isApproved' => false])),
             'pending_clubs' => count($clubRepo->findBy(['isApproved' => false])),
@@ -73,8 +73,8 @@ class AdminController extends AbstractController
         $page = (int) $request->query->get('page', 1);
 
         $qb = $userRepository->createQueryBuilder('u')
-            ->where('u.roles LIKE :role')
-            ->setParameter('role', '%"ROLE_STUDENT"%');
+            ->where('u.role = :role')
+            ->setParameter('role', 'Student');
 
         if ($search) {
             $qb->andWhere('u.fullName LIKE :q OR u.email LIKE :q')
@@ -101,8 +101,8 @@ class AdminController extends AbstractController
     public function exportStudents(UserRepository $userRepository): Response
     {
         $students = $userRepository->createQueryBuilder('u')
-            ->where('u.roles LIKE :role')
-            ->setParameter('role', '%"ROLE_STUDENT"%')
+            ->where('u.role = :role')
+            ->setParameter('role', 'Student')
             ->orderBy('u.fullName', 'ASC')
             ->getQuery()
             ->getResult();
@@ -128,9 +128,9 @@ class AdminController extends AbstractController
         $page = (int) $request->query->get('page', 1);
 
         $qb = $userRepository->createQueryBuilder('u')
-            ->where('u.roles LIKE :role')
+            ->where('u.role = :role')
             ->andWhere('u.isApproved = :approved')
-            ->setParameter('role', '%"ROLE_INSTRUCTOR"%')
+            ->setParameter('role', 'Instructor')
             ->setParameter('approved', true);
 
         if ($search) {
@@ -180,7 +180,7 @@ class AdminController extends AbstractController
     #[Route('/instructor-requests', name: 'instructor_requests')]
     public function instructorRequests(UserRepository $userRepository): Response
     {
-        $requests = array_filter($userRepository->findAll(), fn($u) => in_array('ROLE_INSTRUCTOR', $u->getRoles()) && !$u->isApproved() && !$u->isRejected());
+        $requests = array_filter($userRepository->findAll(), fn($u) => $u->getRole() === 'Instructor' && !$u->isApproved() && !$u->isRejected());
         return $this->render('admin/admin-instructor-request.html.twig', [
             'requests' => $requests,
             'type' => 'Instructor'
@@ -190,7 +190,7 @@ class AdminController extends AbstractController
     #[Route('/student-requests', name: 'student_requests')]
     public function studentRequests(UserRepository $userRepository): Response
     {
-        $requests = array_filter($userRepository->findAll(), fn($u) => in_array('ROLE_STUDENT', $u->getRoles()) && !$u->isApproved() && !$u->isRejected());
+        $requests = array_filter($userRepository->findAll(), fn($u) => $u->getRole() === 'Student' && !$u->isApproved() && !$u->isRejected());
         return $this->render('admin/admin-instructor-request.html.twig', [
             'requests' => $requests,
             'type' => 'Student'
@@ -219,7 +219,7 @@ class AdminController extends AbstractController
     {
         $user->setIsBlocked(!$user->isBlocked());
         $em->flush();
-        $this->addFlash('success', 'User status updated successfully.');
+        $this->addFlash('success', 'Statut de l\'utilisateur mis à jour avec succès.');
         return $this->redirect($this->generateUrl('admin_' . (in_array('ROLE_STUDENT', $user->getRoles()) ? 'students' : 'instructors')));
     }
 
@@ -228,7 +228,7 @@ class AdminController extends AbstractController
     {
         $user->setIsApproved(true);
         $em->flush();
-        $this->addFlash('success', 'User approved.');
+        $this->addFlash('success', 'Utilisateur approuvé.');
         return $this->redirectToRoute(in_array('ROLE_STUDENT', $user->getRoles()) ? 'admin_student_requests' : 'admin_instructor_requests');
     }
 
@@ -238,7 +238,7 @@ class AdminController extends AbstractController
         $user->setIsRejected(true);
         $user->setIsApproved(false); // Ensure it's not approved
         $em->flush();
-        $this->addFlash('success', 'User request rejected.');
+        $this->addFlash('success', 'Demande de l\'utilisateur rejetée.');
         
         $role = in_array('ROLE_STUDENT', $user->getRoles()) ? 'student' : 'instructor';
         return $this->redirectToRoute('admin_' . $role . '_requests');
@@ -258,7 +258,7 @@ class AdminController extends AbstractController
         if ($item) {
             $item->setIsApproved(true);
             $em->flush();
-            $this->addFlash('success', 'Item approved.');
+            $this->addFlash('success', 'Élément approuvé.');
         }
 
         return $this->redirectToRoute('admin_approvals', ['type' => $type]);
@@ -278,7 +278,7 @@ class AdminController extends AbstractController
         if ($item) {
             $em->remove($item);
             $em->flush();
-            $this->addFlash('success', 'Item rejected.');
+            $this->addFlash('success', 'Élément rejeté.');
         }
 
         return $this->redirectToRoute('admin_approvals', ['type' => $type]);

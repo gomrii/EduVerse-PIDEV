@@ -44,7 +44,7 @@ class RegistrationController extends AbstractController
             $entityManager->persist($user);
             $entityManager->flush();
 
-            $this->addFlash('success', 'Registration successful! Your account is pending approval by an administrator. Please wait for validation.');
+            $this->addFlash('success', 'Inscription réussie ! Votre compte est en attente d\'approbation par un administrateur. Veuillez patienter pour la validation.');
 
             return $this->redirectToRoute('app_login');
         }

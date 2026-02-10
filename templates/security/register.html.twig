@@ -1,250 +1,202 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}sign-up{% endblock %}
+{% block title %}Inscription - EduVerse{% endblock %}
 
 {% block body %}
-<!DOCTYPE html>
-<html lang="en">
+<main class="min-h-screen flex items-center justify-center p-8 bg-gray-50">
+    <div class="max-w-6xl w-full bg-white rounded-[3rem] shadow-2xl overflow-hidden flex flex-col md:flex-row border">
+        <!-- Left Side: Branding/Info -->
+        <div class="md:w-1/2 bg-edu-blue p-12 text-white flex flex-col justify-center relative overflow-hidden">
+            <div class="absolute -bottom-20 -right-20 w-64 h-64 bg-edu-orange rounded-full mix-blend-screen opacity-10 filter blur-3xl"></div>
+            
+            <div class="relative z-10">
+                <div class="w-16 h-16 bg-white text-edu-blue rounded-2xl flex items-center justify-center font-black text-3xl mb-8 shadow-xl">EV</div>
+                <h1 class="text-5xl font-black leading-tight mb-6 italic tracking-tighter">Rejoignez <span class="text-edu-orange">EduVerse</span></h1>
+                <p class="text-xl text-blue-100/80 mb-10 leading-relaxed">Créez votre compte en quelques secondes et commencez votre aventure éducative.</p>
+                
+                <div class="space-y-6">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-check text-edu-orange"></i>
+                        </div>
+                        <p class="font-bold">Accès gratuit aux clubs</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-check text-edu-orange"></i>
+                        </div>
+                        <p class="font-bold">Formations certifiantes</p>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-<!-- Mirrored from eduport.webestica.com/sign-up.html by HTTrack Website Copier/3.x [XR&CO'2014], Tue, 07 Nov 2023 13:15:15 GMT -->
-<head>
-	<title>Eduport - LMS, Education and Course Theme</title>
+        <!-- Right Side: Register Form -->
+        <div class="md:w-1/2 p-12 md:p-16 bg-white overflow-y-auto">
+            <div class="mb-10">
+                <h2 class="text-3xl font-black text-edu-blue">Créer un compte</h2>
+                <p class="text-gray-400 font-medium">Rejoignez notre communauté dès aujourd'hui.</p>
+            </div>
 
-	<!-- Meta Tags -->
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-	<meta name="author" content="Webestica.com">
-	<meta name="description" content="Eduport- LMS, Education and Course Theme">
+            {% for message in app.flashes('danger') %}
+                <div class="bg-red-50 text-red-600 p-4 rounded-2xl mb-8 font-bold text-sm border border-red-100">
+                    <i class="fas fa-exclamation-circle mr-2"></i>
+                    {{ message }}
+                </div>
+            {% endfor %}
 
-	<!-- Dark mode -->
-	<script>
-		const storedTheme = localStorage.getItem('theme')
- 
-		const getPreferredTheme = () => {
-			if (storedTheme) {
-				return storedTheme
-			}
-			return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'light'
-		}
+            {% for message in app.flashes('success') %}
+                <div class="bg-green-50 text-green-600 p-4 rounded-2xl mb-8 font-bold text-sm border border-green-100">
+                    <i class="fas fa-check-circle mr-2"></i>
+                    {{ message }}
+                </div>
+            {% endfor %}
 
-		const setTheme = function (theme) {
-			if (theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-				document.documentElement.setAttribute('data-bs-theme', 'dark')
-			} else {
-				document.documentElement.setAttribute('data-bs-theme', theme)
-			}
-		}
+            {{ form_start(registrationForm, {'attr': {'class': 'space-y-6', 'novalidate': 'novalidate'}}) }}
+                <div>
+                    <label class="block text-sm font-black text-edu-blue uppercase tracking-widest mb-3">Nom Complet</label>
+                    <div class="relative">
+                        <i class="fas fa-user absolute left-5 top-1/2 -translate-y-1/2 text-gray-300"></i>
+                        {{ form_widget(registrationForm.fullName, {'attr': {'class': 'w-full pl-12 pr-6 py-4 bg-gray-50 border rounded-2xl focus:ring-2 focus:ring-edu-orange focus:border-edu-orange outline-none transition uppercase text-xs font-bold tracking-wider', 'placeholder': 'Ex: Ahmed Ben Salem'}}) }}
+                    </div>
+                    <div class="mt-2 text-red-500 text-xs font-bold">
+                        {% if registrationForm.fullName.vars.errors|length > 0 %}
+                            {{ registrationForm.fullName.vars.errors[0].message }}
+                        {% endif %}
+                    </div>
+                </div>
 
-		setTheme(getPreferredTheme())
+                <div>
+                    <label class="block text-sm font-black text-edu-blue uppercase tracking-widest mb-3">Adresse Email</label>
+                    <div class="relative">
+                        <i class="fas fa-envelope absolute left-5 top-1/2 -translate-y-1/2 text-gray-300"></i>
+                        {{ form_widget(registrationForm.email, {'attr': {'class': 'w-full pl-12 pr-6 py-4 bg-gray-50 border rounded-2xl focus:ring-2 focus:ring-edu-orange focus:border-edu-orange outline-none transition uppercase text-xs font-bold tracking-wider', 'placeholder': 'email@eduverse.tn'}}) }}
+                    </div>
+                    <div class="mt-2 text-red-500 text-xs font-bold">
+                        {% if registrationForm.email.vars.errors|length > 0 %}
+                            {{ registrationForm.email.vars.errors[0].message }}
+                        {% endif %}
+                    </div>
+                </div>
 
-		window.addEventListener('DOMContentLoaded', () => {
-		    var el = document.querySelector('.theme-icon-active');
-			if(el != 'undefined' && el != null) {
-				const showActiveTheme = theme => {
-				const activeThemeIcon = document.querySelector('.theme-icon-active use')
-				const btnToActive = document.querySelector(`[data-bs-theme-value="${theme}"]`)
-				const svgOfActiveBtn = btnToActive.querySelector('.mode-switch use').getAttribute('href')
+                <div>
+                    <label class="block text-sm font-black text-edu-blue uppercase tracking-widest mb-3">Mot de passe</label>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-5 top-1/2 -translate-y-1/2 text-gray-300"></i>
+                        {{ form_widget(registrationForm.plainPassword, {'attr': {'class': 'w-full pl-12 pr-6 py-4 bg-gray-50 border rounded-2xl focus:ring-2 focus:ring-edu-orange focus:border-edu-orange outline-none transition text-xs font-bold tracking-wider', 'placeholder': '••••••••'}}) }}
+                    </div>
+                    <div class="mt-2 text-red-500 text-xs font-bold">
+                        {% if registrationForm.plainPassword.vars.errors|length > 0 %}
+                            {{ registrationForm.plainPassword.vars.errors[0].message }}
+                        {% endif %}
+                    </div>
+                </div>
 
-				document.querySelectorAll('[data-bs-theme-value]').forEach(element => {
-					element.classList.remove('active')
-				})
+                <div>
+                    <label class="block text-sm font-black text-edu-blue uppercase tracking-widest mb-3">Je suis un *</label>
+                    <div class="flex gap-4 mt-2">
+                        {% for child in registrationForm.role %}
+                            <label class="flex-1 cursor-pointer group">
+                                {{ form_widget(child, {'attr': {'class': 'hidden peer'}}) }}
+                                <div class="p-4 border-2 rounded-2xl text-center font-bold text-gray-400 group-hover:border-edu-orange transition peer-checked:border-edu-orange peer-checked:text-edu-orange peer-checked:bg-orange-50">
+                                    {{ child.vars.label }}
+                                </div>
+                            </label>
+                        {% endfor %}
+                    </div>
+                    <div class="mt-2 text-red-500 text-xs font-bold">
+                        {% if registrationForm.role.vars.errors|length > 0 %}
+                            {{ registrationForm.role.vars.errors[0].message }}
+                        {% endif %}
+                    </div>
+                </div>
 
-				btnToActive.classList.add('active')
-				activeThemeIcon.setAttribute('href', svgOfActiveBtn)
-			}
+                <div class="flex items-start gap-3">
+                    {{ form_widget(registrationForm.agreeTerms, {'attr': {'class': 'w-5 h-5 accent-edu-orange rounded-lg mt-1 border-gray-300'}}) }}
+                    <label for="{{ registrationForm.agreeTerms.vars.id }}" class="text-xs font-bold text-gray-400 leading-tight">
+                        En m'inscrivant, j'accepte les <a href="#" class="text-edu-blue underline font-black">conditions d'utilisation</a> d'EduVerse.
+                    </label>
+                </div>
+                <div class="mt-1 text-red-500 text-xs font-bold">
+                    {% if registrationForm.agreeTerms.vars.errors|length > 0 %}
+                        {{ registrationForm.agreeTerms.vars.errors[0].message }}
+                    {% endif %}
+                </div>
 
-			window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-				if (storedTheme !== 'light' || storedTheme !== 'dark') {
-					setTheme(getPreferredTheme())
-				}
-			})
+                <button type="submit" class="w-full bg-edu-blue text-white py-5 rounded-2xl font-black text-lg shadow-xl hover:bg-edu-orange transition flex items-center justify-center gap-3 group">
+                    S'inscrire
+                    <i class="fas fa-user-plus group-hover:scale-110 transition"></i>
+                </button>
+            {{ form_end(registrationForm) }}
 
-			showActiveTheme(getPreferredTheme())
+            <div class="relative my-8 text-center text-[10px] font-black text-gray-300 uppercase tracking-widest">
+                <hr class="border-gray-100">
+                <span class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-4">Ou via Google</span>
+            </div>
 
-			document.querySelectorAll('[data-bs-theme-value]')
-				.forEach(toggle => {
-					toggle.addEventListener('click', () => {
-						const theme = toggle.getAttribute('data-bs-theme-value')
-						localStorage.setItem('theme', theme)
-						setTheme(theme)
-						showActiveTheme(theme)
-					})
-				})
+            <div class="grid grid-cols-2 gap-4">
+                <a href="{{ path('connect_google', {role: 'student'}) }}" onclick="document.cookie='oauth_role=student; path=/; max-age=1800; samesite=lax'" class="flex items-center justify-center gap-2 py-3 border rounded-2xl font-bold text-xs text-gray-500 hover:bg-gray-50 transition">
+                    <img src="https://www.vectorlogo.zone/logos/google/google-icon.svg" class="w-4">
+                    Étudiant
+                </a>
+                <a href="{{ path('connect_google', {role: 'instructor'}) }}" onclick="document.cookie='oauth_role=instructor; path=/; max-age=1800; samesite=lax'" class="flex items-center justify-center gap-2 py-3 border rounded-2xl font-bold text-xs text-gray-500 hover:bg-gray-50 transition">
+                    <img src="https://www.vectorlogo.zone/logos/google/google-icon.svg" class="w-4">
+                    Enseignant
+                </a>
+            </div>
 
-			}
-		})
-		
-	</script>
-
-	<!-- Favicon -->
-	<link rel="shortcut icon" href="/assets/images/favicon.ico">
-
-	<!-- Google Font -->
-	<link rel="preconnect" href="https://fonts.googleapis.com/">
-	<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&amp;family=Roboto:wght@400;500;700&amp;display=swap">
-
-	<!-- Plugins CSS -->
-	<link rel="stylesheet" type="text/css" href="/assets/vendor/font-awesome/css/all.min.css">
-	<link rel="stylesheet" type="text/css" href="/assets/vendor/bootstrap-icons/bootstrap-icons.css">
-
-	<!-- Theme CSS -->
-	<link rel="stylesheet" type="text/css" href="/assets/css/style.css">
-
-</head>
-
-<body>
-
-<!-- **************** MAIN CONTENT START **************** -->
-<main>
-	<section class="p-0 d-flex align-items-center position-relative overflow-hidden">
-	
-		<div class="container-fluid">
-			<div class="row">
-				<!-- left -->
-				<div class="col-12 col-lg-6 d-md-flex align-items-center justify-content-center bg-primary bg-opacity-10 vh-lg-100">
-					<div class="p-3 p-lg-5">
-						<!-- Title -->
-						<div class="text-center">
-							<h2 class="fw-bold">Welcome to our largest community</h2>
-							<p class="mb-0 h6 fw-light">Let's learn something new today!</p>
-						</div>
-						<!-- SVG Image -->
-						<img src="/assets/images/element/02.svg" class="mt-5" alt="">
-						<!-- Info -->
-						<div class="d-sm-flex mt-5 align-items-center justify-content-center">
-							<ul class="avatar-group mb-2 mb-sm-0">
-								<li class="avatar avatar-sm"><img class="avatar-img rounded-circle" src="/assets/images/avatar/01.jpg" alt="avatar"></li>
-								<li class="avatar avatar-sm"><img class="avatar-img rounded-circle" src="/assets/images/avatar/02.jpg" alt="avatar"></li>
-								<li class="avatar avatar-sm"><img class="avatar-img rounded-circle" src="/assets/images/avatar/03.jpg" alt="avatar"></li>
-								<li class="avatar avatar-sm"><img class="avatar-img rounded-circle" src="/assets/images/avatar/04.jpg" alt="avatar"></li>
-							</ul>
-							<!-- Content -->
-							<p class="mb-0 h6 fw-light ms-0 ms-sm-3">4k+ Students joined us, now it's your turn.</p>
-						</div>
-					</div>
-				</div>
-
-				<!-- Right -->
-				<div class="col-12 col-lg-6 m-auto">
-					<div class="row my-5">
-						<div class="col-sm-10 col-xl-8 m-auto">
-							<!-- Title -->
-							<img src="/assets/images/element/03.svg" class="h-40px mb-2" alt="">
-							<h2>Sign up for your account!</h2>
-							<p class="lead mb-4">Nice to see you! Please Sign up with your account.</p>
-						
-							<!-- Form START -->
-							{{ form_start(registrationForm, {'attr': {'novalidate': 'novalidate'}}) }}
-								<!-- Email -->
-								<div class="mb-4">
-									{{ form_label(registrationForm.email, 'Email address *', {'label_attr': {'class': 'form-label'}}) }}
-									<div class="input-group input-group-lg">
-										<span class="input-group-text bg-light rounded-start border-0 text-secondary px-3"><i class="bi bi-envelope-fill"></i></span>
-										{{ form_widget(registrationForm.email, {'attr': {'class': 'form-control border-0 bg-light rounded-end ps-1', 'placeholder': 'E-mail'}}) }}
-									</div>
-									{{ form_errors(registrationForm.email) }}
-								</div>
-
-								<!-- Full Name -->
-								<div class="mb-4">
-									{{ form_label(registrationForm.fullName, 'Full Name *', {'label_attr': {'class': 'form-label'}}) }}
-									<div class="input-group input-group-lg">
-										<span class="input-group-text bg-light rounded-start border-0 text-secondary px-3"><i class="bi bi-person-fill"></i></span>
-										{{ form_widget(registrationForm.fullName, {'attr': {'class': 'form-control border-0 bg-light rounded-end ps-1', 'placeholder': 'Full Name'}}) }}
-									</div>
-									{{ form_errors(registrationForm.fullName) }}
-								</div>
-
-								<!-- Password -->
-								<div class="mb-4">
-									{{ form_label(registrationForm.plainPassword, 'Password *', {'label_attr': {'class': 'form-label'}}) }}
-									<div class="input-group input-group-lg">
-										<span class="input-group-text bg-light rounded-start border-0 text-secondary px-3"><i class="fas fa-lock"></i></span>
-										{{ form_widget(registrationForm.plainPassword, {'attr': {'class': 'form-control border-0 bg-light rounded-end ps-1', 'placeholder': '*********'}}) }}
-									</div>
-									{{ form_errors(registrationForm.plainPassword) }}
-								</div>
-
-								<!-- Role Selection -->
-								<div class="mb-4">
-									<label class="form-label">I am a *</label>
-									<div class="d-flex gap-3">
-										{% for child in registrationForm.role %}
-											<div class="form-check">
-												{{ form_widget(child, {'attr': {'class': 'form-check-input'}}) }}
-												{{ form_label(child, null, {'label_attr': {'class': 'form-check-label'}}) }}
-											</div>
-										{% endfor %}
-									</div>
-									{{ form_errors(registrationForm.role) }}
-								</div>
-
-								<!-- Check box -->
-								<div class="mb-4">
-									<div class="form-check">
-										{{ form_widget(registrationForm.agreeTerms, {'attr': {'class': 'form-check-input'}}) }}
-										<label class="form-check-label" for="{{ registrationForm.agreeTerms.vars.id }}">By signing up, you agree to the<a href="#"> terms of service</a></label>
-									</div>
-									{{ form_errors(registrationForm.agreeTerms) }}
-								</div>
-
-								<!-- Button -->
-								<div class="align-items-center mt-0">
-									<div class="d-grid">
-										<button class="btn btn-primary mb-0" type="submit">Sign Up</button>
-									</div>
-								</div>
-							{{ form_end(registrationForm) }}
-							<!-- Form END -->
-
-							<!-- Social buttons -->
-							<div class="row">
-								<!-- Divider with text -->
-								<div class="position-relative my-4">
-									<hr>
-									<p class="small position-absolute top-50 start-50 translate-middle bg-body px-5">Or</p>
-								</div>
-								<!-- Social btn -->
-								<div class="col-xxl-6 d-grid">
-									<a href="{{ path('connect_google', {role: 'student'}) }}" class="btn btn-primary-soft mb-2 mb-xxl-0"><i class="fab fa-fw fa-google me-2"></i>Signup Student with Google</a>
-								</div>
-								<!-- Social btn -->
-								<div class="col-xxl-6 d-grid">
-									<a href="{{ path('connect_google', {role: 'instructor'}) }}" class="btn btn-danger-soft mb-0"><i class="fab fa-fw fa-google me-2"></i>Signup Instructor with Google</a>
-								</div>
-								<!-- Social btn -->
-								<div class="col-xxl-6 d-grid">
-									<a href="#" class="btn bg-facebook mb-0"><i class="fab fa-fw fa-facebook-f me-2"></i>Signup with Facebook</a>
-								</div>
-							</div>
-
-							<!-- Sign up link -->
-							<div class="mt-4 text-center">
-								<span>Already have an account?<a href="{{ path("app_login") }}"> Sign in here</a></span>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</section>
+            <p class="mt-10 text-center text-sm font-bold text-gray-400">
+                Déjà un compte ? 
+                <a href="{{ path('app_login') }}" class="text-edu-orange hover:underline font-black">Se connecter</a>
+            </p>
+        </div>
+    </div>
 </main>
-<!-- **************** MAIN CONTENT END **************** -->
+{% block extra_js %}
+<script>
+    document.querySelector('form').addEventListener('submit', function(e) {
+        let hasError = false;
+        
+        const fields = [
+            { id: 'registration_form_fullName', errorDiv: null },
+            { id: 'registration_form_email', errorDiv: null },
+            { id: 'registration_form_plainPassword', errorDiv: null }
+        ];
 
-<!-- Back to top -->
-<div class="back-top"><i class="bi bi-arrow-up-short position-absolute top-50 start-50 translate-middle"></i></div>
+        fields.forEach(field => {
+            const input = document.getElementById(field.id);
+            const errorDiv = input.parentElement.nextElementSibling; // The one with form_errors (mt-2 text-red-500)
+            
+            if (!input.value.trim()) {
+                input.classList.add('border-red-500');
+                input.classList.add('ring-2');
+                input.classList.add('ring-red-100');
+                hasError = true;
+                
+                // Show a generic message if no server error is present yet
+                if (errorDiv && errorDiv.classList.contains('text-red-500') && errorDiv.innerHTML.trim() === '') {
+                    errorDiv.innerHTML = 'Ce champ est obligatoire.';
+                }
+            } else {
+                input.classList.remove('border-red-500');
+                input.classList.remove('ring-2');
+                input.classList.remove('ring-red-100');
+            }
+        });
 
-<!-- Bootstrap JS -->
-<script src="/assets/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+        const agreeTerms = document.getElementById('registration_form_agreeTerms');
+        if (agreeTerms && !agreeTerms.checked) {
+            hasError = true;
+            agreeTerms.classList.add('ring-2', 'ring-red-500');
+        }
 
-<!-- Template Functions -->
-<script src="/assets/js/functions.js"></script>
-
-</body>
-
-<!-- Mirrored from eduport.webestica.com/sign-up.html by HTTrack Website Copier/3.x [XR&CO'2014], Tue, 07 Nov 2023 13:15:15 GMT -->
-</html>
+        if (hasError) {
+            e.preventDefault();
+            // Scroll to first error
+            const firstError = document.querySelector('.border-red-500');
+            if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    });
+</script>
 {% endblock %}
-
-
+{% endblock %}

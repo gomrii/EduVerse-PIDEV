@@ -1,100 +1,140 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Log in!{% endblock %}
+{% block title %}Connexion - EduVerse{% endblock %}
 
 {% block body %}
-<main>
-	<section class="p-0 d-flex align-items-center position-relative overflow-hidden">
-		<div class="container-fluid">
-			<div class="row">
-				<!-- left -->
-				<div class="col-12 col-lg-6 d-md-flex align-items-center justify-content-center bg-primary bg-opacity-10 vh-lg-100">
-					<div class="p-3 p-lg-5">
-						<!-- Title -->
-						<div class="text-center">
-							<h2 class="fw-bold">Welcome to our largest community</h2>
-							<p class="mb-0 h6 fw-light">Let's learn something new today!</p>
-						</div>
-						<!-- SVG Image -->
-						<img src="/assets/images/element/02.svg" class="mt-5" alt="">
-						<!-- Info -->
-						<div class="d-sm-flex mt-5 align-items-center justify-content-center">
-							<p class="mb-0 h6 fw-light ms-0 ms-sm-3">4k+ Students joined us, now it's your turn.</p>
-						</div>
-					</div>
-				</div>
+<main class="min-h-screen flex items-center justify-center p-8 bg-gray-50">
+    <div class="max-w-6xl w-full bg-white rounded-[3rem] shadow-2xl overflow-hidden flex flex-col md:flex-row border">
+        <!-- Left Side: Branding/Info -->
+        <div class="md:w-1/2 bg-edu-blue p-12 text-white flex flex-col justify-center relative overflow-hidden">
+            <div class="absolute -top-20 -left-20 w-64 h-64 bg-edu-orange rounded-full mix-blend-screen opacity-10 filter blur-3xl"></div>
+            
+            <div class="relative z-10">
+                <div class="w-16 h-16 bg-white text-edu-blue rounded-2xl flex items-center justify-center font-black text-3xl mb-8 shadow-xl">EV</div>
+                <h1 class="text-5xl font-black leading-tight mb-6 italic tracking-tighter">Bienvenue sur <span class="text-edu-orange">EduVerse</span></h1>
+                <p class="text-xl text-blue-100/80 mb-10 leading-relaxed">Accédez à votre espace pour gérer vos cours, vos formations et vos clubs.</p>
+                
+                <div class="flex items-center gap-4 py-6 border-t border-white/10">
+                    <div class="flex -space-x-3">
+                        <img src="https://ui-avatars.com/api/?name=User+1&background=FF8C00&color=fff" class="w-10 h-10 rounded-full border-2 border-edu-blue">
+                        <img src="https://ui-avatars.com/api/?name=User+2&background=E1E9F4&color=0A2647" class="w-10 h-10 rounded-full border-2 border-edu-blue">
+                        <img src="https://ui-avatars.com/api/?name=User+3&background=fff&color=0A2647" class="w-10 h-10 rounded-full border-2 border-edu-blue">
+                    </div>
+                    <p class="text-sm font-bold text-blue-100">+4000 étudiants nous ont rejoint.</p>
+                </div>
+            </div>
+        </div>
 
-				<!-- Right -->
-				<div class="col-12 col-lg-6 m-auto">
-					<div class="row my-5">
-						<div class="col-sm-10 col-xl-8 m-auto">
-							<h1 class="fs-2">Login into Eduverse!</h1>
-							<p class="lead mb-4">Nice to see you! Please log in with your account.</p>
+        <!-- Right Side: Login Form -->
+        <div class="md:w-1/2 p-12 md:p-20 bg-white">
+            <div class="mb-10">
+                <h2 class="text-3xl font-black text-edu-blue">Se Connecter</h2>
+                <p class="text-gray-400 font-medium">Contenu d'entrer vos identifiants.</p>
+            </div>
 
-                            {% if error %}
-                                <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-                            {% endif %}
+            {% for message in app.flashes('danger') %}
+                <div class="bg-red-50 text-red-600 p-4 rounded-2xl mb-8 font-bold text-sm border border-red-100">
+                    <i class="fas fa-exclamation-circle mr-2"></i>
+                    {{ message }}
+                </div>
+            {% endfor %}
 
-							<!-- Form START -->
-							<form method="post" novalidate>
-								<!-- Email -->
-								<div class="mb-4">
-									<label for="inputEmail" class="form-label">Email address *</label>
-									<div class="input-group input-group-lg">
-										<span class="input-group-text bg-light rounded-start border-0 text-secondary px-3"><i class="bi bi-envelope-fill"></i></span>
-										<input type="email" value="{{ last_username }}" name="email" id="inputEmail" class="form-control border-0 bg-light rounded-end ps-1" placeholder="E-mail" required autofocus>
-									</div>
-								</div>
-								<!-- Password -->
-								<div class="mb-4">
-									<label for="inputPassword" class="form-label">Password *</label>
-									<div class="input-group input-group-lg">
-										<span class="input-group-text bg-light rounded-start border-0 text-secondary px-3"><i class="fas fa-lock"></i></span>
-										<input type="password" name="password" id="inputPassword" class="form-control border-0 bg-light rounded-end ps-1" placeholder="password" required>
-									</div>
-								</div>
-                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+            {% if error %}
+                <div class="bg-red-50 text-red-600 p-4 rounded-2xl mb-8 font-bold text-sm border border-red-100">
+                    <i class="fas fa-exclamation-circle mr-2"></i>
+                    {{ error.messageKey|trans(error.messageData, 'security') }}
+                </div>
+            {% endif %}
 
-								<!-- Check box -->
-								<div class="mb-4 d-flex justify-content-between mb-4">
-									<div class="form-check">
-										<input type="checkbox" name="_remember_me" class="form-check-input" id="exampleCheck1">
-										<label class="form-check-label" for="exampleCheck1">Remember me</label>
-									</div>
-									<div class="text-primary-hover">
-										<a href="{{ path('app_forgot_password_request') }}" class="text-secondary">
-											<u>Forgot password?</u>
-										</a>
-									</div>
-								</div>
-								<!-- Button -->
-								<div class="align-items-center mt-0">
-									<div class="d-grid">
-										<button class="btn btn-primary mb-0" type="submit">Login</button>
-									</div>
-								</div>
-							</form>
-							<!-- Form END -->
+            <form method="post" class="space-y-6">
+                <div>
+                    <label for="inputEmail" class="block text-sm font-black text-edu-blue uppercase tracking-widest mb-3">Adresse Email</label>
+                    <div class="relative">
+                        <i class="fas fa-envelope absolute left-5 top-1/2 -translate-y-1/2 text-gray-300"></i>
+                        <input type="email" value="{{ last_username }}" name="email" id="inputEmail" 
+                               class="w-full pl-12 pr-6 py-4 bg-gray-50 border rounded-2xl focus:ring-2 focus:ring-edu-orange focus:border-edu-orange outline-none transition uppercase text-xs font-bold tracking-wider" 
+                               placeholder="email@eduverse.tn" autofocus>
+                    </div>
+                    <div id="emailError" class="mt-2 text-red-500 text-xs font-bold hidden">L'adresse email est obligatoire. Veuillez entrer un email.</div>
+                </div>
 
-							<!-- Social login -->
-							<div class="position-relative my-4">
-								<hr>
-								<p class="small position-absolute top-50 start-50 translate-middle bg-body px-5">Or sign in with</p>
-							</div>
+                <div>
+                    <div class="flex justify-between items-center mb-3">
+                        <label for="inputPassword" class="text-sm font-black text-edu-blue uppercase tracking-widest">Mot de passe</label>
+                        <a href="{{ path('app_forgot_password_request') }}" class="text-xs font-bold text-edu-orange hover:underline uppercase tracking-wider">Oublié ?</a>
+                    </div>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-5 top-1/2 -translate-y-1/2 text-gray-300"></i>
+                        <input type="password" name="password" id="inputPassword" 
+                               class="w-full pl-12 pr-6 py-4 bg-gray-50 border rounded-2xl focus:ring-2 focus:ring-edu-orange focus:border-edu-orange outline-none transition text-xs font-bold tracking-wider" 
+                               placeholder="••••••••">
+                    </div>
+                    <div id="passwordError" class="mt-2 text-red-500 text-xs font-bold hidden">Veuillez entrer un mot de passe.</div>
+                </div>
 
-							<div class="d-grid">
-								<a href="{{ path('connect_google') }}" class="btn btn-danger-soft mb-0"><i class="fab fa-google fw-bold me-2"></i>Login with Google</a>
-							</div>
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
 
-							<!-- Sign up link -->
-							<div class="mt-4 text-center">
-								<span>Don't have an account? <a href="{{ path('app_register') }}">Signup here</a></span>
-							</div>
-						</div>
-					</div> <!-- Row END -->
-				</div>
-			</div> <!-- Row END -->
-		</div>
-	</section>
+                <div class="flex items-center gap-3">
+                    <input type="checkbox" name="_remember_me" id="remember_me" class="w-5 h-5 accent-edu-orange rounded-lg border-gray-300">
+                    <label for="remember_me" class="text-sm font-bold text-gray-400">Se souvenir de moi</label>
+                </div>
+
+                <button type="submit" class="w-full bg-edu-blue text-white py-5 rounded-2xl font-black text-lg shadow-xl hover:bg-edu-orange transition flex items-center justify-center gap-3 group">
+                    Connexion
+                    <i class="fas fa-arrow-right group-hover:translate-x-2 transition"></i>
+                </button>
+            </form>
+
+            <div class="relative my-10 text-center">
+                <hr class="border-gray-100">
+                <span class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-6 text-xs font-black text-gray-300 uppercase tracking-widest">Ou continuer avec</span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4">
+                <a href="{{ path('connect_google') }}" onclick="document.cookie='oauth_role=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC; samesite=lax'" class="flex items-center justify-center gap-3 py-4 border-2 rounded-2xl font-bold text-gray-600 hover:bg-gray-50 transition">
+                    <img src="https://www.vectorlogo.zone/logos/google/google-icon.svg" class="w-5">
+                    Google account
+                </a>
+            </div>
+
+            <p class="mt-10 text-center text-sm font-bold text-gray-400">
+                Pas encore de compte ? 
+                <a href="{{ path('app_register') }}" class="text-edu-orange hover:underline font-black">S'inscrire gratuitement</a>
+            </p>
+        </div>
+    </div>
 </main>
+{% block extra_js %}
+<script>
+    document.querySelector('form').addEventListener('submit', function(e) {
+        let hasError = false;
+        const email = document.getElementById('inputEmail');
+        const password = document.getElementById('inputPassword');
+        const emailError = document.getElementById('emailError');
+        const passwordError = document.getElementById('passwordError');
+
+        if (!email.value.trim()) {
+            emailError.classList.remove('hidden');
+            email.classList.add('border-red-500');
+            hasError = true;
+        } else {
+            emailError.classList.add('hidden');
+            email.classList.remove('border-red-500');
+        }
+
+        if (!password.value.trim()) {
+            passwordError.classList.remove('hidden');
+            password.classList.add('border-red-500');
+            hasError = true;
+        } else {
+            passwordError.classList.add('hidden');
+            password.classList.remove('border-red-500');
+        }
+
+        if (hasError) {
+            e.preventDefault();
+        }
+    });
+</script>
+{% endblock %}
 {% endblock %}

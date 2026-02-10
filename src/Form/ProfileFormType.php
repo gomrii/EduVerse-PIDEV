@@ -15,14 +15,16 @@ class ProfileFormType extends AbstractType
     {
         $builder
             ->add('fullName', TextType::class , [
+            'required' => false,
             'constraints' => [
                 new NotBlank([
-                    'message' => 'Please enter your full name',
+                    'message' => 'Veuillez entrer votre nom complet.',
                 ]),
             ],
         ])
             ->add('email', TextType::class , [
             'disabled' => true,
+            'required' => false,
         ])
             ->add('jobTitle', TextType::class, [
                 'required' => false,
